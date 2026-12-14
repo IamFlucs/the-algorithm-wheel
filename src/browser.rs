@@ -1,10 +1,9 @@
-//! Ouvre la roue dans une fenêtre dédiée, liée au processus du serveur.
+//! Opens the wheel in a dedicated window tied to the server process.
 //!
-//! Un navigateur Chromium (Edge, Chrome, Brave, Vivaldi) est lancé en mode application
-//! (`--app`, sans barre d'adresse) avec son propre profil : c'est donc un processus à nous.
-//! Il est placé dans un « Job Object » Windows réglé pour tuer ses processus quand le job se
-//! ferme. Le job se ferme à la mort du serveur, quelle qu'en soit la cause (croix de la console,
-//! Ctrl+C, gestionnaire des tâches) : la fenêtre se ferme avec lui.
+//! A Chromium browser (Edge, Chrome, Brave, Vivaldi) is started in app mode (`--app`, no address
+//! bar) with its own profile, so it is a process of ours. It is put in a Windows Job Object set
+//! to kill its processes when the job closes. The job closes when the server dies, whatever the
+//! cause (console close button, Ctrl+C, Task Manager): the window closes with it.
 
 use std::{path::PathBuf, process::{Child, Command}};
 
@@ -15,11 +14,11 @@ const BROWSERS: [(&str, &str); 4] = [
     ("vivaldi.exe", r"Vivaldi\Application\vivaldi.exe"),
 ];
 
-/// Lance la fenêtre de la roue. `None` si aucun navigateur compatible n'est trouvé.
+/// Opens the wheel window. `None` if no compatible browser is found.
 pub fn open_app_window(url: &str, port: u16) -> Option<Child> {
     let exe = find_browser()?;
-    // Profil propre à la roue : le navigateur habituel du joueur n'est pas touché, et la
-    // fenêtre ne se greffe pas sur une instance déjà ouverte.
+    // Profile of its own: the player's usual browser is left alone, and the window does not
+    // attach to an already running instance.
     let base = std::env::var_os("LOCALAPPDATA").map(PathBuf::from).unwrap_or_else(std::env::temp_dir);
     let profile = base.join("the-algorithm-wheel").join(format!("browser-{port}"));
     let child = Command::new(exe)
@@ -54,7 +53,7 @@ fn registry_app_path(exe: &str) -> Option<PathBuf> {
     [HKEY_CURRENT_USER, HKEY_LOCAL_MACHINE].into_iter().find_map(|root| {
         let mut buf = [0u16; 1024];
         let mut len = std::mem::size_of_val(&buf) as u32;
-        // SAFETY: tampon et longueur cohérents ; valeur par défaut (nom NULL) de type REG_SZ.
+        // SAFETY: buffer and length match; default value (NULL name) of type REG_SZ.
         let rc = unsafe {
             RegGetValueW(root, key.as_ptr(), std::ptr::null(), RRF_RT_REG_SZ, std::ptr::null_mut(),
                 buf.as_mut_ptr().cast(), &mut len)
@@ -80,8 +79,8 @@ fn close_with_this_process(child: &Child) {
         JOBOBJECT_EXTENDED_LIMIT_INFORMATION, JobObjectExtendedLimitInformation,
         SetInformationJobObject,
     };
-    // SAFETY: appels Win32 simples sur des handles valides. Le handle du job n'est jamais fermé
-    // volontairement : Windows le ferme à la fin du processus, ce qui tue le navigateur.
+    // SAFETY: plain Win32 calls on valid handles. The job handle is never closed on purpose:
+    // Windows closes it when the process ends, which kills the browser.
     unsafe {
         let job = CreateJobObjectW(std::ptr::null(), std::ptr::null());
         if job.is_null() {

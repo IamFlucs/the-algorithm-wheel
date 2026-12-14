@@ -1,11 +1,11 @@
-//! Connexion au client League of Legends (LCU = League Client Update).
+//! Connection to the League of Legends client (LCU = League Client Update).
 //!
-//! Le client expose une API REST locale en HTTPS sur 127.0.0.1, protégée par un mot de passe
-//! qui change à chaque lancement. On les récupère comme les outils de la communauté
-//! (lcu-driver, league-connect…) :
-//!   1. la ligne de commande du processus `LeagueClientUx.exe`
-//!      (`--app-port=…` et `--remoting-auth-token=…`) ;
-//!   2. à défaut, le fichier `lockfile` du dossier d'installation
+//! The client exposes a local HTTPS REST API on 127.0.0.1, protected by a password that changes
+//! on every launch. Port and password are found the same way as community tools
+//! (lcu-driver, league-connect…):
+//!   1. the command line of the `LeagueClientUx.exe` process
+//!      (`--app-port=…` and `--remoting-auth-token=…`);
+//!   2. failing that, the `lockfile` in the install directory
 //!      (`LeagueClient:pid:port:password:https`).
 
 use std::{collections::HashMap, path::PathBuf, time::Duration};
@@ -27,7 +27,7 @@ pub struct Credentials {
     pub password: String,
 }
 
-/// Cherche un client League ouvert. `None` = pas (encore) de client.
+/// Looks for a running League client. `None` = no client (yet).
 pub fn detect() -> Option<Credentials> {
     let mut sys = System::new().ok()?;
     sys.refresh_processes_specifics(
@@ -52,7 +52,7 @@ pub fn detect() -> Option<Credentials> {
         if let Some(creds) = from_args(&args) {
             return Some(creds);
         }
-        // Ligne de commande illisible (client lancé en admin…) : on tente le lockfile.
+        // Command line unreadable (client running as admin…): try the lockfile.
         if let Some(dir) = arg_value(&args, "--install-directory=") {
             install_dirs.push(dir.into());
         }
@@ -105,7 +105,7 @@ pub struct Summoner {
     pub display_name: String,
 }
 
-/// Client HTTP authentifié vers l'API locale du client League.
+/// Authenticated HTTP client for the League client's local API.
 pub struct Lcu {
     pub creds: Credentials,
     http: reqwest::Client,
@@ -115,7 +115,7 @@ pub struct Lcu {
 impl Lcu {
     pub fn new(creds: Credentials) -> Result<Self> {
         let http = reqwest::Client::builder()
-            // Le LCU utilise un certificat auto-signé par Riot, uniquement sur 127.0.0.1.
+            // The LCU uses a certificate self-signed by Riot, on 127.0.0.1 only.
             .danger_accept_invalid_certs(true)
             .timeout(Duration::from_secs(10))
             .build()?;
@@ -169,7 +169,7 @@ impl Lcu {
         map.get(&id).cloned().unwrap_or_else(|| format!("#{id}"))
     }
 
-    /// Historique de parties gardé par le client, du plus récent au plus ancien.
+    /// Match history kept by the client, newest first.
     pub async fn match_history(&self, puuid: &str, max: usize) -> Result<Vec<Value>> {
         let v = self
             .get(&format!(
@@ -179,13 +179,13 @@ impl Lcu {
         v["games"]["games"]
             .as_array()
             .cloned()
-            .ok_or_else(|| anyhow!("historique illisible"))
+            .ok_or_else(|| anyhow!("unreadable match history"))
     }
 
     pub async fn game(&self, game_id: i64) -> Result<Value> {
         self.get(&format!("/lol-match-history/v1/games/{game_id}"))
             .await
-            .context("détail de partie")
+            .context("game details")
     }
 }
 

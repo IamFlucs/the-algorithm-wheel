@@ -1,57 +1,62 @@
-# La roue de l'algorithme
+# The Algorithm Wheel
 
-Roue League of Legends : tire 2 rôles au hasard et impose le champion ennemi de ta dernière ranked solo sur ce rôle.
+A League of Legends challenge wheel: it draws 2 random roles and makes you play, on each one, the champion
+your opponent played in your last ranked solo game.
 
-## Pour les joueurs
+![The wheel after two spins: Middle → Syndra, Jungle → Kha'Zix](assets/screenshot.jpg)
 
-**[Télécharger the-algorithm-wheel.exe](https://github.com/IamFlucs/the-algorithm-wheel/releases/latest/download/the-algorithm-wheel.exe)**
-puis double-clique dessus. Rien à installer ni à configurer.
+The app connects to the League client running on your PC by itself: no Riot API key, no summoner name,
+no region to set. The interface is in French (*La roue de l'algorithme*).
 
-> Au premier lancement, Windows SmartScreen peut afficher « Windows a protégé votre ordinateur » (l'exe n'est
-> pas signé) : clique sur « Informations complémentaires » puis « Exécuter quand même ».
+## For players
 
-- Une console s'ouvre, puis la roue apparaît dans sa propre fenêtre (Edge, Chrome, Brave ou Vivaldi en mode
-  application, avec un profil séparé : ton navigateur habituel n'est pas touché).
-- Elle attend que le client League soit lancé : dès que tu te connectes, elle reconnaît le compte ouvert sur
-  le PC (rang, historique) via l'API locale du client. Si tu changes de compte, elle se recharge toute seule.
-- **Fermer la console ferme la roue**, et fermer la roue ferme la console.
-- Sans Edge/Chrome/Brave/Vivaldi, la page s'ouvre dans le navigateur par défaut (elle ne se fermera pas
-  toute seule).
+**[Download the-algorithm-wheel.exe](https://github.com/IamFlucs/the-algorithm-wheel/releases/latest/download/the-algorithm-wheel.exe)**
+and double-click it. Nothing to install or configure.
 
-## Compiler
+> On first launch, Windows SmartScreen may show "Windows protected your PC" (the exe is not signed):
+> click "More info", then "Run anyway".
+
+- A console opens, then the wheel shows up in its own window (Edge, Chrome, Brave or Vivaldi in app mode,
+  with a separate profile: your usual browser is left alone).
+- It waits for the League client. As soon as you log in, it recognizes the account open on the PC (rank,
+  match history) through the client's local API. If you switch accounts, it reloads by itself.
+- **Closing the console closes the wheel**, and closing the wheel closes the console.
+- Without Edge/Chrome/Brave/Vivaldi, the page opens in the default browser (and won't close by itself).
+
+![Waiting for the League client](assets/waiting.jpg)
+
+## How it works
+
+- **Tourner la roue** (spin the wheel): the draw happens server-side with a cryptographic RNG. The role it
+  lands on is greyed out; landing on a greyed-out slot does nothing. After 2 roles, spinning has no effect.
+- **Mon champion est ban** (my champion is banned): replaces both champions with those of the previous
+  ranked game, on the same roles. Can be used again as long as there are games left.
+- **F5**: resets everything and re-reads the client data.
+
+Games come from the history the client keeps (a few weeks of play, all modes). Only ranked solo/duo games
+longer than 5 minutes count. If there are none, the wheel shows "?".
+
+## Build
 
 ```powershell
 cargo build --release
 ```
 
-L'exécutable `target/release/the-algorithm-wheel.exe` contient tout (page web, runtime C) : c'est le seul
-fichier à distribuer.
+`target/release/the-algorithm-wheel.exe` contains everything (web page, C runtime, icon): it is the only file
+to distribute.
 
-## Utilisation
+## Settings
 
-- **Tourner la roue** : tirage aléatoire côté serveur (générateur cryptographique). Le champion tiré se grise ;
-  retomber sur une case grisée ne fait rien. Après 2 rôles, la roue n'a plus d'effet.
-- **Mon champion est ban** : remplace les 2 champions par ceux de la ranked précédente, sur les mêmes rôles.
-  Réutilisable tant qu'il reste des parties.
-- **F5** : remet tout à zéro et relit les données du client.
+| Variable           | Purpose                                                                  |
+|--------------------|--------------------------------------------------------------------------|
+| `WHEEL_PORT`       | page port (3000 by default; a free port is used if it is taken)          |
+| `WHEEL_NO_BROWSER` | don't open a window on startup                                           |
+| `LEAGUE_PATH`      | League install folder (to find the lockfile) if the client is not in `C:\Riot Games\League of Legends` |
 
-## Historique utilisé
+## Layout
 
-Les parties viennent de l'historique gardé par le client (plusieurs semaines de jeu, tous modes confondus).
-Seules les ranked solo/duo de plus de 5 minutes comptent. Si aucune n'y figure, la roue affiche des « ? ».
-
-## Réglages
-
-| Variable           | Rôle                                                       |
-|--------------------|------------------------------------------------------------|
-| `WHEEL_PORT`       | port de la page (3000 par défaut, un port libre s'il est pris) |
-| `WHEEL_NO_BROWSER` | ne pas ouvrir de fenêtre au démarrage                      |
-| `LEAGUE_PATH`      | dossier d'installation de League (pour trouver le lockfile) si le client n'est pas dans `C:\Riot Games\League of Legends` |
-
-## Structure
-
-- `src/browser.rs` : fenêtre de la roue, fermée avec le processus (Job Object Windows).
-- `src/lcu.rs` : détection du client (ligne de commande de `LeagueClientUx.exe`, sinon `lockfile`) et requêtes authentifiées.
-- `src/wheel.rs` : équipe ennemie d'une partie, chaque champion placé sur son rôle.
-- `src/main.rs` : serveur web (axum), état de connexion poussé à la page en temps réel (SSE).
-- `web/` : la page (intégrée dans l'exécutable à la compilation).
+- `src/browser.rs`: the wheel window, closed together with the process (Windows Job Object).
+- `src/lcu.rs`: client detection (`LeagueClientUx.exe` command line, else `lockfile`) and authenticated requests.
+- `src/wheel.rs`: a game's enemy team, each champion put on its role.
+- `src/main.rs`: web server (axum); connection status pushed to the page in real time (SSE).
+- `web/`: the page (embedded into the executable at build time).

@@ -1,8 +1,10 @@
-//! La roue de l'algorithme — serveur local (http://localhost:3000).
+//! The Algorithm Wheel — local server (http://localhost:3000).
 //!
-//! Le serveur attend qu'un client League of Legends soit ouvert sur le PC, se connecte à son
-//! API locale et sert la page de la roue. Aucune clé d'API Riot ni pseudo à configurer :
-//! le compte utilisé est celui connecté dans le client.
+//! The server waits for a League of Legends client to be running on the PC, connects to its
+//! local API and serves the wheel page. No Riot API key or summoner name to configure:
+//! the account used is the one logged into the client.
+//!
+//! Player-facing text (page, console) is in French on purpose: that is the product.
 
 mod browser;
 mod lcu;
@@ -25,16 +27,16 @@ use tokio_stream::{Stream, StreamExt, wrappers::WatchStream};
 use lcu::{Lcu, Summoner};
 use wheel::{Enemy, ROLES};
 
-/// Parties demandées au client. Il renvoie tout ce qu'il garde (quelques semaines de jeu)
-/// dans la limite de ce nombre ; il ignore `begIndex`, d'où une seule requête.
+/// Games requested from the client. It returns everything it keeps (a few weeks of play) up to
+/// this number; it ignores `begIndex`, hence a single request.
 const HISTORY_SIZE: usize = 500;
 
 #[derive(Debug, Clone, Serialize, PartialEq)]
 #[serde(tag = "state", rename_all = "lowercase")]
 enum Status {
-    /// Aucun client League détecté.
+    /// No League client detected.
     Waiting,
-    /// Client détecté mais pas encore prêt (chargement, connexion du compte…).
+    /// Client detected but not ready yet (loading, account login…).
     Connecting,
     Connected { summoner: Summoner },
 }
@@ -42,7 +44,7 @@ enum Status {
 #[derive(Default)]
 struct RankedCache {
     puuid: String,
-    /// (gameCreation, gameId) des ranked solo, de la plus récente à la plus ancienne.
+    /// (gameCreation, gameId) of ranked solo games, newest first.
     games: Vec<(i64, i64)>,
 }
 
@@ -57,7 +59,7 @@ type Shared = Arc<AppState>;
 #[tokio::main]
 async fn main() {
     if let Err(e) = run().await {
-        // Lancé d'un double-clic : on laisse le temps de lire l'erreur avant que la console se ferme.
+        // Launched by double-click: leave time to read the error before the console closes.
         eprintln!("\nErreur : {e:#}");
         eprintln!("Appuie sur Entrée pour fermer.");
         let _ = std::io::stdin().read_line(&mut String::new());
@@ -89,7 +91,7 @@ async fn run() -> anyhow::Result<()> {
         .with_state(state);
 
     let wanted: u16 = std::env::var("WHEEL_PORT").ok().and_then(|p| p.parse().ok()).unwrap_or(3000);
-    // Port déjà pris (autre logiciel, roue déjà ouverte…) : on en prend un libre.
+    // Port already taken (other software, wheel already open…): pick a free one.
     let listener = match tokio::net::TcpListener::bind(("127.0.0.1", wanted)).await {
         Ok(l) => l,
         Err(_) => tokio::net::TcpListener::bind(("127.0.0.1", 0)).await?,
@@ -107,7 +109,7 @@ async fn run() -> anyhow::Result<()> {
     if std::env::var_os("WHEEL_NO_BROWSER").is_none() {
         match browser::open_app_window(&url, port) {
             Some(mut window) => {
-                // Le joueur ferme la fenêtre de la roue : on s'arrête aussi.
+                // The player closed the wheel window: stop as well.
                 std::thread::spawn(move || {
                     let _ = window.wait();
                     std::process::exit(0);
@@ -127,7 +129,7 @@ fn static_file(mime: &'static str, body: &'static str) -> Response {
     ([(header::CONTENT_TYPE, mime)], body).into_response()
 }
 
-/// Boucle de fond : détecte l'ouverture / la fermeture du client et le changement de compte.
+/// Background loop: detects the client opening / closing and account switches.
 async fn watch_client(state: Shared) {
     loop {
         let current = state.lcu.read().await.clone();
@@ -148,7 +150,7 @@ async fn watch_client(state: Shared) {
             },
             Some(client) => {
                 let s = summoner_status(&client).await;
-                // Le client a été fermé ou relancé (nouveau port / mot de passe) ?
+                // Was the client closed or restarted (new port / password)?
                 if s == Status::Connecting && lcu::detect().as_ref() != Some(&client.creds) {
                     *state.lcu.write().await = None;
                     Status::Waiting
@@ -186,10 +188,10 @@ async fn status(State(state): State<Shared>) -> Json<Status> {
     Json(state.status.borrow().clone())
 }
 
-/// Server-Sent Events : la page est prévenue dès que le client s'ouvre, se ferme ou change de compte.
+/// Server-Sent Events: the page is notified as soon as the client opens, closes or switches account.
 async fn events(State(state): State<Shared>) -> Sse<impl Stream<Item = Result<Event, Infallible>>> {
     let stream = WatchStream::new(state.status.subscribe())
-        .map(|s| Ok(Event::default().json_data(s).expect("statut sérialisable")));
+        .map(|s| Ok(Event::default().json_data(s).expect("status is serializable")));
     Sse::new(stream).keep_alive(KeepAlive::default())
 }
 
@@ -201,10 +203,10 @@ fn err(code: StatusCode, msg: impl ToString) -> (StatusCode, String) {
 
 async fn connected(state: &AppState) -> Result<(Arc<Lcu>, Summoner), (StatusCode, String)> {
     let Status::Connected { summoner } = state.status.borrow().clone() else {
-        return Err(err(StatusCode::SERVICE_UNAVAILABLE, "client League non connecté"));
+        return Err(err(StatusCode::SERVICE_UNAVAILABLE, "League client not connected"));
     };
     let lcu = state.lcu.read().await.clone()
-        .ok_or_else(|| err(StatusCode::SERVICE_UNAVAILABLE, "client League non connecté"))?;
+        .ok_or_else(|| err(StatusCode::SERVICE_UNAVAILABLE, "League client not connected"))?;
     Ok((lcu, summoner))
 }
 
@@ -233,14 +235,14 @@ struct EnemiesQuery {
     skip: usize,
 }
 
-/// Équipe ennemie de la n-ième dernière ranked solo (`skip=0` = la dernière).
+/// Enemy team of the n-th most recent ranked solo game (`skip=0` = the latest).
 async fn enemies(State(state): State<Shared>, Query(q): Query<EnemiesQuery>) -> ApiResult {
     let (lcu, summoner) = connected(&state).await?;
     let puuid = summoner.puuid.as_str();
     let bad_gateway = |e: anyhow::Error| err(StatusCode::BAD_GATEWAY, e);
 
     let mut cache = state.ranked.lock().await;
-    // skip=0 = F5 : on relit l'historique pour prendre en compte une partie toute fraîche.
+    // skip=0 = F5: re-read the history to pick up a game that just ended.
     if q.skip == 0 || cache.puuid != puuid {
         let history = lcu.match_history(puuid, HISTORY_SIZE).await.map_err(bad_gateway)?;
         let mut games: Vec<(i64, i64)> = history
@@ -252,7 +254,7 @@ async fn enemies(State(state): State<Shared>, Query(q): Query<EnemiesQuery>) -> 
         *cache = RankedCache { puuid: puuid.to_string(), games };
     }
 
-    // Une partie aux données incomplètes est sautée : on prend la suivante.
+    // A game with incomplete data is skipped: take the next one.
     for (index, &(creation, game_id)) in cache.games.iter().enumerate().skip(q.skip) {
         let game = lcu.game(game_id).await.map_err(bad_gateway)?;
         let Some(champions) = wheel::enemies_by_role(&game, puuid) else { continue };
@@ -262,17 +264,17 @@ async fn enemies(State(state): State<Shared>, Query(q): Query<EnemiesQuery>) -> 
         }
         return Ok(Json(json!({ "index": index, "gameCreation": creation, "enemies": list })));
     }
-    Err(err(StatusCode::NOT_FOUND, "plus aucune partie ranked solo dans l'historique du client"))
+    Err(err(StatusCode::NOT_FOUND, "no more ranked solo games in the client history"))
 }
 
-/// Tirage côté serveur avec un générateur cryptographique : résultat imprévisible.
+/// Server-side draw with a cryptographic RNG: the result cannot be predicted.
 async fn spin() -> Json<Value> {
     let turns: u32 = rand::random_range(5..9);
     let offset: f64 = rand::random_range(0.0..360.0);
     Json(json!({ "degrees": f64::from(turns) * 360.0 + offset }))
 }
 
-/// Relais des images du client (icônes de champions…), qui exigent l'authentification LCU.
+/// Proxies client images (champion icons…), which require LCU authentication.
 async fn lcu_asset(State(state): State<Shared>, Path(path): Path<String>) -> Response {
     if !path.starts_with("lol-game-data/assets/") || path.contains("..") {
         return StatusCode::FORBIDDEN.into_response();

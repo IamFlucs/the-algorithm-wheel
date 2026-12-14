@@ -1,5 +1,5 @@
-// La roue de l'algorithme — logique de la page.
-// F5 recharge la page : roue replacée, rôles vidés, données relues depuis le client.
+// The Algorithm Wheel — page logic. Player-facing text stays in French (that is the product).
+// F5 reloads the page: wheel reset, roles cleared, data re-read from the client.
 
 const ROLES = ['Top', 'Jungle', 'Middle', 'Bottom', 'Support'];
 const SEG = 360 / ROLES.length;
@@ -16,12 +16,12 @@ const ROLE_ICONS = {
 
 const state = {
   puuid: null,
-  enemies: null,         // 5 champions (ordre ROLES) ou null si aucune ranked trouvée
+  enemies: null,         // 5 champions (ROLES order), or null if no ranked game was found
   greyed: [false, false, false, false, false],
   picks: [],             // [{ role: index, champ }]
   rotation: 0,
   spinning: false,
-  gameIndex: 0,          // 0 = dernière ranked, 1 = celle d'avant…
+  gameIndex: 0,          // 0 = latest ranked game, 1 = the one before…
 };
 
 const $ = (id) => document.getElementById(id);
@@ -34,13 +34,13 @@ function svg(tag, attrs = {}, parent) {
   return el;
 }
 
-// Point à l'angle `deg` (sens horaire depuis le haut) sur le rayon `r`.
+// Point at angle `deg` (clockwise from the top) on radius `r`.
 function polar(r, deg) {
   const a = (deg * Math.PI) / 180;
   return [r * Math.sin(a), -r * Math.cos(a)];
 }
 
-// ---------------------------------------------------------------- roue
+// ---------------------------------------------------------------- wheel
 function buildWheel() {
   const root = $('wheel');
   root.innerHTML = '';
@@ -58,7 +58,7 @@ function buildWheel() {
     const [x0, y0] = polar(R, a0), [x1, y1] = polar(R, a1);
     svg('path', { class: 'slice', d: `M0 0 L${x0} ${y0} A${R} ${R} 0 0 1 ${x1} ${y1} Z` }, g);
 
-    // Libellé courbé le long du bord.
+    // Label curved along the rim.
     const tr = 152;
     const [tx0, ty0] = polar(tr, a0 + 3), [tx1, ty1] = polar(tr, a1 - 3);
     svg('path', { id: `arc-${i}`, d: `M${tx0} ${ty0} A${tr} ${tr} 0 0 1 ${tx1} ${ty1}`, fill: 'none' }, defs);
@@ -66,7 +66,7 @@ function buildWheel() {
     const tp = svg('textPath', { href: `#arc-${i}`, startOffset: '50%', 'text-anchor': 'middle', 'dominant-baseline': 'middle' }, text);
     tp.textContent = role;
 
-    // Portrait du champion, orienté vers le centre.
+    // Champion portrait, facing the center.
     const pg = svg('g', { transform: `rotate(${mid}) translate(0 -92)` }, g);
     svg('clipPath', { id: `clip-${i}` }, defs).appendChild(svg('rect', { x: -27, y: -27, width: 54, height: 54 }));
     svg('image', { id: `img-${i}`, x: -27, y: -27, width: 54, height: 54, 'clip-path': `url(#clip-${i})`, preserveAspectRatio: 'xMidYMid slice' }, pg);
@@ -103,7 +103,7 @@ function renderWheel() {
   });
 }
 
-// ---------------------------------------------------------------- rôles
+// ---------------------------------------------------------------- roles
 function renderSlot(n) {
   const pick = state.picks[n];
   const row = $(`slot-${n}`);
@@ -129,7 +129,7 @@ function escapeHtml(s) {
   return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 
-// ---------------------------------------------------------------- tirage
+// ---------------------------------------------------------------- spin
 async function spin() {
   if (state.spinning) return;
   state.spinning = true;
@@ -150,7 +150,7 @@ async function spin() {
 }
 
 function land() {
-  // Le pointeur est en haut : il désigne l'angle -rotation dans le repère de la roue.
+  // The pointer is at the top: it points at angle -rotation in the wheel's frame.
   const at = (((-state.rotation) % 360) + 360) % 360;
   const i = Math.floor(at / SEG) % ROLES.length;
 
@@ -159,7 +159,7 @@ function land() {
   void seg.getBoundingClientRect();
   seg.classList.add('flash');
 
-  // Déjà grisé, ou les 2 rôles sont pris : rien ne se passe.
+  // Already greyed out, or both roles taken: nothing happens.
   if (state.greyed[i] || state.picks.length >= 2) return;
   state.greyed[i] = true;
   state.picks.push({ role: i, champ: state.enemies?.[i] ?? null });
@@ -167,7 +167,7 @@ function land() {
   renderPicks();
 }
 
-// « Mon champion est ban » : on remplace les 2 champions par ceux de la ranked précédente, mêmes rôles.
+// "My champion is banned": replace both champions with those of the previous ranked game, same roles.
 async function banned() {
   const btn = $('ban');
   btn.disabled = true;
@@ -194,7 +194,7 @@ async function banned() {
   }
 }
 
-// ---------------------------------------------------------------- données
+// ---------------------------------------------------------------- data
 async function load(summoner) {
   state.puuid = summoner.puuid;
   $('summoner').textContent = summoner.gameName || summoner.displayName || '';
@@ -229,7 +229,7 @@ function showGameInfo(data) {
     : `Ennemis de la ranked n°-${data.index + 1}${when}`;
 }
 
-// ---------------------------------------------------------------- connexion au client
+// ---------------------------------------------------------------- client connection
 function showOverlay(title, text) {
   $('overlay-title').textContent = title;
   $('overlay-text').textContent = text;
@@ -243,7 +243,7 @@ function onStatus(s) {
     showOverlay('Client détecté', 'Chargement du compte en cours…');
   } else if (s.state === 'connected') {
     if (state.puuid && state.puuid !== s.summoner.puuid) {
-      location.reload(); // autre compte : on repart de zéro
+      location.reload(); // another account: start over
       return;
     }
     $('overlay').classList.add('hidden');
