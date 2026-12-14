@@ -76,6 +76,9 @@ async fn run() -> anyhow::Result<()> {
     let app = Router::new()
         .route("/", get(|| async { Html(include_str!("../web/index.html")) }))
         .route("/app.js", get(|| async { static_file("text/javascript", include_str!("../web/app.js")) }))
+        .route("/favicon.ico", get(|| async {
+            ([(header::CONTENT_TYPE, "image/x-icon")], include_bytes!("../assets/icon.ico").as_slice())
+        }))
         .route("/style.css", get(|| async { static_file("text/css", include_str!("../web/style.css")) }))
         .route("/api/status", get(status))
         .route("/api/events", get(events))
