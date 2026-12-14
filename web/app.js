@@ -1,4 +1,4 @@
-// The Algorithm Wheel — page logic. Player-facing text stays in French (that is the product).
+// The Algorithm Wheel — page logic.
 // F5 reloads the page: wheel reset, roles cleared, data re-read from the client.
 
 const ROLES = ['Top', 'Jungle', 'Middle', 'Bottom', 'Support'];
@@ -142,7 +142,7 @@ async function spin() {
     await new Promise((r) => setTimeout(r, SPIN_MS + 100));
     land();
   } catch (e) {
-    toast('Le serveur de la roue ne répond pas.');
+    toast('The wheel server is not responding.');
   } finally {
     state.spinning = false;
     $('spin').disabled = false;
@@ -174,7 +174,7 @@ async function banned() {
   try {
     const res = await fetch(`/api/enemies?skip=${state.gameIndex + 1}`);
     if (res.status === 404) {
-      toast('Plus aucune ranked plus ancienne dans l\'historique : champions inchangés.');
+      toast('No older ranked game in the history: champions unchanged.');
       return;
     }
     if (!res.ok) throw new Error(await res.text());
@@ -188,7 +188,7 @@ async function banned() {
     renderPicks();
     showGameInfo(data);
   } catch (e) {
-    toast(`Impossible de lire la partie précédente (${e.message}).`);
+    toast(`Could not read the previous game (${e.message}).`);
   } finally {
     btn.disabled = false;
   }
@@ -215,7 +215,7 @@ async function load(summoner) {
     showGameInfo(enemies);
   } else {
     state.enemies = null;
-    $('game-info').textContent = 'Aucune ranked solo dans l\'historique récent du client.';
+    $('game-info').textContent = 'No ranked solo game in the client\'s recent history.';
   }
   renderWheel();
   renderPicks();
@@ -223,10 +223,11 @@ async function load(summoner) {
 
 function showGameInfo(data) {
   const d = new Date(data.gameCreation);
-  const when = isNaN(d) ? '' : ` du ${d.toLocaleDateString('fr-FR')} à ${d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}`;
+  const when = isNaN(d) ? '' : ` (${d.toLocaleDateString('en-GB')} at ${d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })})`;
+  const which = ['', '2nd', '3rd'][data.index] ?? `${data.index + 1}th`;
   $('game-info').textContent = data.index === 0
-    ? `Ennemis de ta dernière ranked solo${when}`
-    : `Ennemis de la ranked n°-${data.index + 1}${when}`;
+    ? `Enemies from your last ranked solo game${when}`
+    : `Enemies from your ${which} last ranked solo game${when}`;
 }
 
 // ---------------------------------------------------------------- client connection
@@ -238,9 +239,9 @@ function showOverlay(title, text) {
 
 function onStatus(s) {
   if (s.state === 'waiting') {
-    showOverlay('En attente du client League of Legends', 'Lance le client et connecte-toi : la roue se chargera automatiquement sur ton compte.');
+    showOverlay('Waiting for the League of Legends client', 'Start the client and log in: the wheel will load your account automatically.');
   } else if (s.state === 'connecting') {
-    showOverlay('Client détecté', 'Chargement du compte en cours…');
+    showOverlay('Client detected', 'Loading your account…');
   } else if (s.state === 'connected') {
     if (state.puuid && state.puuid !== s.summoner.puuid) {
       location.reload(); // another account: start over
@@ -267,4 +268,4 @@ $('ban').addEventListener('click', banned);
 
 const events = new EventSource('/api/events');
 events.onmessage = (e) => onStatus(JSON.parse(e.data));
-events.onerror = () => showOverlay('Serveur de la roue arrêté', 'Relance the-algorithm-wheel.exe : la page se reconnectera toute seule.');
+events.onerror = () => showOverlay('Wheel server stopped', 'Start the-algorithm-wheel.exe again: the page will reconnect by itself.');

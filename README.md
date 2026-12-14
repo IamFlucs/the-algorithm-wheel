@@ -6,7 +6,7 @@ your opponent played in your last ranked solo game.
 ![The wheel after two spins: Middle → Syndra, Jungle → Kha'Zix](assets/screenshot.jpg)
 
 The app connects to the League client running on your PC by itself: no Riot API key, no summoner name,
-no region to set. The interface is in French (*La roue de l'algorithme*).
+no region to set.
 
 ## For players
 
@@ -27,9 +27,9 @@ and double-click it. Nothing to install or configure.
 
 ## How it works
 
-- **Tourner la roue** (spin the wheel): the draw happens server-side with a cryptographic RNG. The role it
+- **Spin the wheel**: the draw happens server-side with a cryptographic RNG. The role it
   lands on is greyed out; landing on a greyed-out slot does nothing. After 2 roles, spinning has no effect.
-- **Mon champion est ban** (my champion is banned): replaces both champions with those of the previous
+- **My champion is banned**: replaces both champions with those of the previous
   ranked game, on the same roles. Can be used again as long as there are games left.
 - **F5**: resets everything and re-reads the client data.
 

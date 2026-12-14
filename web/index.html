@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>La roue de l'algorithme</title>
+  <title>The Algorithm Wheel</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Marcellus&display=swap">
   <link rel="icon" href="/favicon.ico">
@@ -11,7 +11,7 @@
 </head>
 <body>
   <header>
-    <div class="title-line"><span class="rule"></span><h1>La roue de l'algorithme</h1><span class="rule"></span></div>
+    <div class="title-line"><span class="rule"></span><h1>The Algorithm Wheel</h1><span class="rule"></span></div>
     <div class="rank" id="rank">
       <svg class="emblem" viewBox="0 0 40 24" aria-hidden="true">
         <path d="M20 3 L24 11 L20 21 L16 11 Z" />
@@ -31,23 +31,23 @@
           <svg viewBox="0 0 40 46"><path d="M4 2 H36 L20 30 Z" /><path class="gem" d="M20 30 L25 37 L20 44 L15 37 Z" /></svg>
         </div>
       </div>
-      <button class="hex-btn" id="spin">Tourner la roue</button>
+      <button class="hex-btn" id="spin">Spin the wheel</button>
       <p class="game-info" id="game-info"></p>
     </section>
 
     <section class="panel roles-panel">
       <div class="role-block">
-        <h2>Rôle n°1</h2>
+        <h2>Role #1</h2>
         <div class="role-row" id="slot-0"><div class="cell role-cell"></div><div class="cell champ-cell"></div></div>
       </div>
       <div class="role-block">
-        <h2>Rôle n°2</h2>
+        <h2>Role #2</h2>
         <div class="role-row" id="slot-1"><div class="cell role-cell"></div><div class="cell champ-cell"></div></div>
       </div>
     </section>
   </main>
 
-  <div class="ban-zone"><button class="hex-btn ban" id="ban" hidden>Mon champion est ban</button></div>
+  <div class="ban-zone"><button class="hex-btn ban" id="ban" hidden>My champion is banned</button></div>
 
   <footer><span class="rule"></span><span id="summoner"></span><span class="rule"></span></footer>
 
@@ -55,8 +55,8 @@
 
   <div class="overlay" id="overlay">
     <div class="hex-loader"><span></span><span></span><span></span></div>
-    <h2 id="overlay-title">En attente du client League of Legends</h2>
-    <p id="overlay-text">Lance le client et connecte-toi : la roue se chargera automatiquement sur ton compte.</p>
+    <h2 id="overlay-title">Waiting for the League of Legends client</h2>
+    <p id="overlay-text">Start the client and log in: the wheel will load your account automatically.</p>
   </div>
 
   <script src="/app.js"></script>

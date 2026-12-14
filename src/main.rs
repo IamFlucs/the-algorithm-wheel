@@ -3,8 +3,7 @@
 //! The server waits for a League of Legends client to be running on the PC, connects to its
 //! local API and serves the wheel page. No Riot API key or summoner name to configure:
 //! the account used is the one logged into the client.
-//!
-//! Player-facing text (page, console) is in French on purpose: that is the product.
+
 
 mod browser;
 mod lcu;
@@ -60,8 +59,8 @@ type Shared = Arc<AppState>;
 async fn main() {
     if let Err(e) = run().await {
         // Launched by double-click: leave time to read the error before the console closes.
-        eprintln!("\nErreur : {e:#}");
-        eprintln!("Appuie sur Entrée pour fermer.");
+        eprintln!("\nError: {e:#}");
+        eprintln!("Press Enter to close.");
         let _ = std::io::stdin().read_line(&mut String::new());
         std::process::exit(1);
     }
@@ -100,11 +99,11 @@ async fn run() -> anyhow::Result<()> {
     let url = format!("http://localhost:{port}/");
 
     println!("=========================================");
-    println!("        LA ROUE DE L'ALGORITHME");
+    println!("          THE ALGORITHM WHEEL");
     println!("=========================================");
-    println!("Page : {url}");
-    println!("Fermer cette fenêtre ferme aussi la roue.\n");
-    println!("En attente du client League of Legends…");
+    println!("Page: {url}");
+    println!("Closing this window also closes the wheel.\n");
+    println!("Waiting for the League of Legends client…");
 
     if std::env::var_os("WHEEL_NO_BROWSER").is_none() {
         match browser::open_app_window(&url, port) {
@@ -116,7 +115,7 @@ async fn run() -> anyhow::Result<()> {
                 });
             }
             None => {
-                println!("(Edge, Chrome ou Brave introuvable : ouverture dans le navigateur par défaut.)");
+                println!("(Edge, Chrome or Brave not found: opening in the default browser.)");
                 let _ = open::that(&url);
             }
         }
@@ -164,10 +163,10 @@ async fn watch_client(state: Shared) {
                 return false;
             }
             match &next {
-                Status::Waiting => println!("Client League fermé — en attente…"),
-                Status::Connecting => println!("Client League détecté, chargement…"),
+                Status::Waiting => println!("League client closed — waiting…"),
+                Status::Connecting => println!("League client detected, loading…"),
                 Status::Connected { summoner } => {
-                    println!("Connecté au compte {}#{}", summoner.game_name, summoner.tag_line)
+                    println!("Connected to account {}#{}", summoner.game_name, summoner.tag_line)
                 }
             }
             *old = next;
