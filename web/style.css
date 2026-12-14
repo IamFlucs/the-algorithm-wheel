@@ -1,0 +1,348 @@
+/* Palette hextech (client League) */
+:root {
+  --navy-0: #010a13;
+  --navy-1: #091428;
+  --navy-2: #0a1d2b;
+  --panel: #0c1620;
+  --gold-1: #c8aa6e;
+  --gold-2: #c89b3c;
+  --gold-3: #785a28;
+  --gold-4: #463714;
+  --ivory: #f0e6d2;
+  --grey: #a09b8c;
+  --blue: #0ac8b9;
+  --blue-2: #0397ab;
+  --blue-deep: #005a82;
+  --title: 'Cinzel', 'Beaufort for LOL', Georgia, serif;
+  --body: 'Marcellus', 'Spiegel', Georgia, serif;
+}
+
+* { box-sizing: border-box; }
+
+html, body { margin: 0; min-height: 100%; }
+
+body {
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(0, 90, 130, .22), transparent 60%),
+    radial-gradient(ellipse at 50% 110%, rgba(120, 90, 40, .15), transparent 55%),
+    linear-gradient(180deg, var(--navy-1), var(--navy-0));
+  color: var(--ivory);
+  font-family: var(--body);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 24px 24px 16px;
+  min-height: 100vh;
+  user-select: none;
+}
+
+/* ---------- En-tête ---------- */
+header { text-align: center; width: 100%; max-width: 1000px; }
+
+.title-line, footer {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  width: 100%;
+}
+.rule {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold-3), transparent);
+}
+
+h1 {
+  font-family: var(--title);
+  font-weight: 500;
+  font-size: 18px;
+  letter-spacing: .32em;
+  text-transform: uppercase;
+  color: var(--ivory);
+  margin: 0;
+  white-space: nowrap;
+}
+
+.rank {
+  margin: 18px auto 22px;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  font-family: var(--title);
+  font-size: 14px;
+  letter-spacing: .22em;
+  color: var(--gold-1);
+  text-transform: uppercase;
+}
+.emblem { width: 34px; height: 22px; fill: var(--gold-2); filter: drop-shadow(0 0 4px rgba(200, 155, 60, .5)); }
+
+/* ---------- Panneaux ---------- */
+main {
+  display: grid;
+  grid-template-columns: minmax(420px, 560px) minmax(320px, 400px);
+  gap: 18px;
+  width: 100%;
+  max-width: 980px;
+  justify-content: center;
+}
+
+.panel {
+  position: relative;
+  background: linear-gradient(180deg, rgba(12, 22, 32, .92), rgba(1, 10, 19, .92));
+  border: 1px solid var(--gold-3);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .6), 0 0 30px rgba(0, 0, 0, .5);
+}
+.panel::before { /* filet intérieur doré, façon client */
+  content: '';
+  position: absolute;
+  inset: 4px;
+  border: 1px solid rgba(200, 170, 110, .12);
+  pointer-events: none;
+}
+
+.wheel-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 26px 20px 18px;
+}
+
+/* ---------- Roue ---------- */
+.wheel-wrap {
+  position: relative;
+  width: 380px;
+  height: 380px;
+  margin-top: 14px;
+}
+
+/* Cadre circulaire : anneau doré + arcs bleus (référence « crafting » hextech). */
+.wheel-frame {
+  position: absolute;
+  inset: -14px;
+  border-radius: 50%;
+  background:
+    conic-gradient(from 0deg,
+      transparent 0 52deg, var(--blue-2) 62deg, var(--blue) 90deg, var(--blue-2) 118deg, transparent 128deg 232deg,
+      var(--blue-2) 242deg, var(--blue) 270deg, var(--blue-2) 298deg, transparent 308deg);
+  -webkit-mask: radial-gradient(circle, transparent 66%, #000 66.5%, #000 68.5%, transparent 69%);
+          mask: radial-gradient(circle, transparent 66%, #000 66.5%, #000 68.5%, transparent 69%);
+  filter: drop-shadow(0 0 6px var(--blue));
+  opacity: .85;
+}
+.wheel-wrap::before {
+  content: '';
+  position: absolute;
+  inset: -8px;
+  border-radius: 50%;
+  border: 3px solid var(--gold-3);
+  box-shadow: 0 0 0 1px var(--gold-1), inset 0 0 0 1px var(--gold-4), 0 0 24px rgba(0, 0, 0, .8);
+}
+
+.rotor {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  transition: transform 6s cubic-bezier(.12, .7, .1, 1);
+  will-change: transform;
+}
+.rotor svg { width: 100%; height: 100%; display: block; overflow: visible; }
+
+.seg path.slice {
+  fill: url(#segFill);
+  stroke: var(--gold-3);
+  stroke-width: 2;
+  transition: fill .4s;
+}
+.seg text {
+  font-family: var(--title);
+  font-weight: 700;
+  font-size: 19px;
+  letter-spacing: .04em;
+  fill: var(--ivory);
+}
+.seg .portrait-frame { fill: none; stroke: var(--gold-2); stroke-width: 2; }
+.seg .unknown { font-family: var(--title); font-size: 30px; fill: var(--gold-3); }
+.seg image { transition: filter .4s; }
+
+.seg.greyed path.slice { fill: #3a3d42; }
+.seg.greyed text { fill: #8c8c8c; }
+.seg.greyed image { filter: grayscale(1) brightness(.75); }
+.seg.greyed .portrait-frame { stroke: #6e6e6e; }
+
+.seg.flash path.slice { animation: flash .9s ease-out; }
+@keyframes flash { 0% { fill: var(--gold-3); } 100% {} }
+
+.hub { fill: var(--navy-0); stroke: var(--gold-2); stroke-width: 3; }
+.hub-inner { fill: none; stroke: var(--gold-3); stroke-width: 1.5; }
+.rim-dot { fill: var(--gold-2); }
+
+.pointer {
+  position: absolute;
+  top: -40px;
+  left: 50%;
+  width: 40px;
+  height: 46px;
+  transform: translateX(-50%);
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, .8));
+  z-index: 2;
+}
+.pointer path { fill: var(--gold-1); stroke: var(--gold-4); stroke-width: 1.5; }
+.pointer .gem { fill: var(--blue); stroke: var(--gold-2); }
+
+/* ---------- Boutons hextech (inspirés du « UPGRADE ») ---------- */
+.hex-btn {
+  margin-top: 34px;
+  position: relative;
+  font-family: var(--title);
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--ivory);
+  padding: 12px 30px;
+  background: linear-gradient(180deg, #1e2328, #0a0e12);
+  border: 2px solid transparent;
+  border-image: linear-gradient(180deg, var(--gold-1), var(--gold-3)) 1;
+  box-shadow: inset 0 0 12px rgba(0, 0, 0, .9);
+  cursor: pointer;
+  transition: color .2s, box-shadow .2s, filter .2s;
+}
+.hex-btn:hover:not(:disabled) {
+  color: #fff;
+  box-shadow: inset 0 0 12px rgba(0, 0, 0, .9), 0 0 14px rgba(200, 170, 110, .45);
+  border-image: linear-gradient(180deg, #f0e6d2, var(--gold-2)) 1;
+}
+.hex-btn:active:not(:disabled) { filter: brightness(.85); }
+.hex-btn:disabled { color: #5b5a56; border-image: linear-gradient(180deg, #5b5a56, #3c3c41) 1; cursor: default; }
+
+.game-info {
+  margin: 14px 0 0;
+  font-size: 12px;
+  letter-spacing: .08em;
+  color: var(--grey);
+  min-height: 1em;
+}
+
+/* ---------- Rôles ---------- */
+.roles-panel { display: flex; flex-direction: column; }
+.role-block { flex: 1; display: flex; flex-direction: column; }
+.role-block + .role-block { border-top: 1px solid var(--gold-3); }
+.role-block h2 {
+  margin: 0;
+  padding: 9px;
+  text-align: center;
+  font-family: var(--body);
+  font-weight: 400;
+  font-size: 16px;
+  color: var(--ivory);
+  background: linear-gradient(180deg, #111a22, #050b10);
+  border-bottom: 1px solid var(--gold-3);
+}
+.role-row { flex: 1; display: grid; grid-template-columns: 1fr 1fr; min-height: 200px; }
+.cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  font-size: 24px;
+  color: var(--ivory);
+}
+.role-cell { border-right: 1px solid var(--gold-3); }
+
+.role-icon {
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  border: 2px solid var(--gold-3);
+  box-shadow: inset 0 0 0 4px var(--navy-0), inset 0 0 0 5px var(--gold-4);
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle, #13202b, #05090d);
+}
+.role-icon svg { width: 46px; height: 46px; fill: var(--gold-1); }
+
+.champ-portrait {
+  width: 100px;
+  height: 100px;
+  border: 2px solid var(--gold-2);
+  box-shadow: 0 0 0 3px var(--navy-0), 0 0 0 4px var(--gold-4);
+  object-fit: cover;
+  background: #05090d;
+}
+
+.appear { animation: appear .5s ease-out both; }
+@keyframes appear { from { opacity: 0; transform: scale(.85); } to { opacity: 1; transform: none; } }
+
+/* ---------- Bas de page ---------- */
+.ban-zone { min-height: 72px; display: flex; align-items: flex-start; justify-content: center; }
+.hex-btn.ban { margin-top: 18px; font-size: 14px; padding: 9px 40px; }
+
+footer { max-width: 1000px; margin-top: auto; padding-top: 6px; }
+#summoner {
+  font-family: var(--title);
+  font-size: 14px;
+  letter-spacing: .3em;
+  text-transform: uppercase;
+  color: var(--grey);
+  white-space: nowrap;
+}
+
+.toast {
+  position: fixed;
+  bottom: 28px;
+  left: 50%;
+  transform: translate(-50%, 20px);
+  padding: 10px 22px;
+  background: #0a0e12;
+  border: 1px solid var(--gold-3);
+  color: var(--gold-1);
+  font-size: 14px;
+  opacity: 0;
+  transition: opacity .3s, transform .3s;
+  pointer-events: none;
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* ---------- Écran d'attente du client ---------- */
+.overlay {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  text-align: center;
+  background: radial-gradient(ellipse at center, rgba(9, 20, 40, .96), rgba(1, 10, 19, .99));
+  z-index: 10;
+  transition: opacity .5s;
+}
+.overlay.hidden { opacity: 0; pointer-events: none; }
+.overlay h2 {
+  font-family: var(--title);
+  font-weight: 500;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  font-size: 18px;
+  color: var(--gold-1);
+  margin: 26px 0 0;
+}
+.overlay p { color: var(--grey); max-width: 460px; line-height: 1.5; }
+
+.hex-loader { position: relative; width: 110px; height: 110px; }
+.hex-loader span {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  border-top-color: var(--gold-1);
+  border-bottom-color: var(--gold-3);
+  animation: turn 2.4s linear infinite;
+}
+.hex-loader span:nth-child(2) { inset: 14px; border-top-color: var(--blue); border-bottom-color: var(--blue-deep); animation-duration: 1.8s; animation-direction: reverse; }
+.hex-loader span:nth-child(3) { inset: 32px; border-top-color: var(--gold-2); border-bottom-color: transparent; animation-duration: 1.2s; }
+@keyframes turn { to { transform: rotate(360deg); } }
+
+@media (max-width: 900px) {
+  main { grid-template-columns: 1fr; }
+}
