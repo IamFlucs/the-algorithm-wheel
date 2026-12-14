@@ -4,7 +4,11 @@ Roue League of Legends : tire 2 rôles au hasard et impose le champion ennemi de
 
 ## Pour les joueurs
 
-Télécharge `the-algorithm-wheel.exe` et double-clique dessus. Rien à installer ni à configurer.
+**[Télécharger the-algorithm-wheel.exe](https://github.com/IamFlucs/the-algorithm-wheel/releases/latest/download/the-algorithm-wheel.exe)**
+puis double-clique dessus. Rien à installer ni à configurer.
+
+> Au premier lancement, Windows SmartScreen peut afficher « Windows a protégé votre ordinateur » (l'exe n'est
+> pas signé) : clique sur « Informations complémentaires » puis « Exécuter quand même ».
 
 - Une console s'ouvre, puis la roue apparaît dans sa propre fenêtre (Edge, Chrome, Brave ou Vivaldi en mode
   application, avec un profil séparé : ton navigateur habituel n'est pas touché).
