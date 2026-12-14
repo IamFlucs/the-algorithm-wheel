@@ -4,6 +4,7 @@
 //! API locale et sert la page de la roue. Aucune clé d'API Riot ni pseudo à configurer :
 //! le compte utilisé est celui connecté dans le client.
 
+mod browser;
 mod lcu;
 mod wheel;
 
@@ -54,7 +55,17 @@ struct AppState {
 type Shared = Arc<AppState>;
 
 #[tokio::main]
-async fn main() -> anyhow::Result<()> {
+async fn main() {
+    if let Err(e) = run().await {
+        // Lancé d'un double-clic : on laisse le temps de lire l'erreur avant que la console se ferme.
+        eprintln!("\nErreur : {e:#}");
+        eprintln!("Appuie sur Entrée pour fermer.");
+        let _ = std::io::stdin().read_line(&mut String::new());
+        std::process::exit(1);
+    }
+}
+
+async fn run() -> anyhow::Result<()> {
     let state: Shared = Arc::new(AppState {
         lcu: RwLock::new(None),
         status: watch::Sender::new(Status::Waiting),
@@ -74,13 +85,36 @@ async fn main() -> anyhow::Result<()> {
         .route("/lcu/{*path}", get(lcu_asset))
         .with_state(state);
 
-    let port: u16 = std::env::var("WHEEL_PORT").ok().and_then(|p| p.parse().ok()).unwrap_or(3000);
-    let listener = tokio::net::TcpListener::bind(("127.0.0.1", port)).await?;
+    let wanted: u16 = std::env::var("WHEEL_PORT").ok().and_then(|p| p.parse().ok()).unwrap_or(3000);
+    // Port déjà pris (autre logiciel, roue déjà ouverte…) : on en prend un libre.
+    let listener = match tokio::net::TcpListener::bind(("127.0.0.1", wanted)).await {
+        Ok(l) => l,
+        Err(_) => tokio::net::TcpListener::bind(("127.0.0.1", 0)).await?,
+    };
+    let port = listener.local_addr()?.port();
     let url = format!("http://localhost:{port}/");
-    println!("La roue de l'algorithme tourne sur {url}");
+
+    println!("=========================================");
+    println!("        LA ROUE DE L'ALGORITHME");
+    println!("=========================================");
+    println!("Page : {url}");
+    println!("Fermer cette fenêtre ferme aussi la roue.\n");
     println!("En attente du client League of Legends…");
+
     if std::env::var_os("WHEEL_NO_BROWSER").is_none() {
-        let _ = open::that(&url);
+        match browser::open_app_window(&url, port) {
+            Some(mut window) => {
+                // Le joueur ferme la fenêtre de la roue : on s'arrête aussi.
+                std::thread::spawn(move || {
+                    let _ = window.wait();
+                    std::process::exit(0);
+                });
+            }
+            None => {
+                println!("(Edge, Chrome ou Brave introuvable : ouverture dans le navigateur par défaut.)");
+                let _ = open::that(&url);
+            }
+        }
     }
     axum::serve(listener, app).await?;
     Ok(())
